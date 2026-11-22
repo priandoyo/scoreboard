@@ -1,45 +1,34 @@
 # Scoreboard
 
-A small workshop quiz app: a host creates a question and shares a room code; participants submit a name and answer from their own devices. The leaderboard ranks submissions by elapsed time from when the host starts the clock. **Answers are not graded** — speed alone determines the order.
+A cheerful, lightweight quiz scoreboard for workshop groups. A host creates a question, shares a room code or link, and participants submit their name and answer. The board ranks them by how quickly they submitted — answers are not graded.
 
-## Run and deploy
+## Deploy on Render
 
-The web interface is static HTML/CSS/JavaScript, and the JSON API is PHP. The API uses the community PHP runtime for Vercel and Supabase for shared, persistent data. A database is required so participants on different devices see the same room and live leaderboard.
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint** and connect this repository. Render reads `render.yaml`, builds the PHP Docker image, and creates a 1 GB persistent disk for SQLite.
+3. Confirm creation of the `scoreboard` web service. After the first deploy finishes, open its `onrender.com` URL.
+4. Choose **Start a new quiz**, enter a question, and create the room. Share the room code or invite link with participants.
 
-1. Create a Supabase project.
-2. In its SQL Editor, run the schema below.
-3. In Vercel, import this repository and add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as environment variables for the deployment. Find the project URL and service-role key in Supabase project settings under **API**. Keep the service-role key private; never put it in browser code or commit it to the repository.
-4. Deploy. Open the Vercel URL, choose **Host a quiz**, and share the room code or link with participants.
+The SQLite file lives at `/var/data/scoreboard.sqlite` on the persistent disk. It survives deploys and restarts. No Supabase account, API keys, or manual schema setup is needed. The persistent disk requires a paid Render web service plan; the Blueprint uses the Starter plan.
 
-```sql
-create table public.quiz_rooms (
-  code text primary key check (code ~ '^[A-Z0-9]{5}$'),
-  prompt text not null check (char_length(prompt) between 1 and 240),
-  created_at timestamptz not null default now(),
-  started_at timestamptz
-);
+## Run locally
 
-create table public.quiz_submissions (
-  id uuid primary key default gen_random_uuid(),
-  room_code text not null references public.quiz_rooms(code) on delete cascade,
-  participant_name text not null check (char_length(participant_name) between 1 and 40),
-  answer text not null check (char_length(answer) between 1 and 160),
-  elapsed_ms integer not null check (elapsed_ms >= 0),
-  submitted_at timestamptz not null default now()
-);
+Requires PHP 8.3+ with PDO SQLite enabled and a web server with the document root set to this directory:
 
-create index quiz_submissions_leaderboard_idx
-  on public.quiz_submissions (room_code, elapsed_ms, submitted_at);
-
-alter table public.quiz_rooms enable row level security;
-alter table public.quiz_submissions enable row level security;
+```sh
+php -S 127.0.0.1:8000
 ```
 
-The API uses the Supabase service-role key server-side, which bypasses row-level security. No database policies for browser access are needed. Do not expose this key publicly.
+Open <http://127.0.0.1:8000>. The app creates `data/scoreboard.sqlite` automatically. To use a different location, set `DATA_DIR` before starting PHP.
 
-## Notes
+## What it does
 
-- The leaderboard refreshes every 2.5 seconds and shows the first 100 submissions, fastest first.
-- The server records the start time and submission time, so participants do not need synchronized device clocks.
-- This starter does not include host accounts or answer verification. Anyone with a room link can submit; anyone who knows a room code can currently start it. Use it for trusted workshop groups, and add authentication/rate limiting before using it for public events.
-- Room data is retained in Supabase until you delete it. Apply your own cleanup/retention policy if needed.
+- One live quiz room per shared room link; create a new room for each quiz.
+- Host starts the timer when everyone is ready; time is measured by the server, not participant device clocks.
+- The leaderboard refreshes automatically and sorts the first 100 submissions by elapsed time.
+- Any answer is accepted. This app measures speed, not correctness.
+- No accounts or personal data beyond the participant/team name and answer. Anyone with a room code can start or submit, so share it with your workshop group.
+
+## SQLite backup
+
+Download or back up `/var/data/scoreboard.sqlite` from the Render persistent disk regularly if you need to keep quiz history. Deleting the Render disk permanently deletes the rooms and submissions stored on it.
