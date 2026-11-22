@@ -5,10 +5,12 @@ RUN apt-get update \
     && docker-php-ext-install pdo_sqlite \
     && rm -rf /var/lib/apt/lists/*
 
-ENV APACHE_DOCUMENT_ROOT=/var/www/html
 WORKDIR /var/www/html
 COPY . /var/www/html/
-
-RUN chown -R www-data:www-data /var/www/html
+COPY docker-entrypoint.sh /usr/local/bin/scoreboard-entrypoint
+RUN chmod +x /usr/local/bin/scoreboard-entrypoint \
+    && chown -R www-data:www-data /var/www/html
 
 EXPOSE 80
+ENTRYPOINT ["/usr/local/bin/scoreboard-entrypoint"]
+CMD ["apache2-foreground"]

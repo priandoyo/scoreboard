@@ -9,7 +9,7 @@ A cheerful, lightweight quiz scoreboard for workshop groups. A host creates a qu
 3. Confirm creation of the `scoreboard` web service. After the first deploy finishes, open its `onrender.com` URL.
 4. Choose **Start a new quiz**, enter a question, and create the room. Share the room code or invite link with participants.
 
-The SQLite file lives at `/var/data/scoreboard.sqlite` on the persistent disk. It survives deploys and restarts. No Supabase account, API keys, or manual schema setup is needed. The persistent disk requires a paid Render web service plan; the Blueprint uses the Starter plan.
+The SQLite file lives at `/var/data/scoreboard.sqlite` on the persistent disk. The container entrypoint sets the mounted directory's ownership and permissions for Apache/PHP before starting the web server. The database survives deploys and restarts. No Supabase account, API keys, or manual schema setup is needed. The persistent disk requires a paid Render web service plan; the Blueprint uses the Starter plan.
 
 ## Run locally
 
