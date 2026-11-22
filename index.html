@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <title>Scoreboard — Workshop Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">S</span><span>scoreboard<span class="brand-dot">.</span></span></a>
+    <span class="top-note"><span class="live-dot"></span> Workshop mode</span>
+  </header>
+
+  <main class="shell">
+    <section id="welcome" class="welcome-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">A little friendly competition</p>
+        <h1>Quick answers.<br><span>Big energy.</span></h1>
+        <p class="hero-description">Run a workshop quiz where the fastest submissions rise to the top. Answers are for fun — speed is what counts.</p>
+        <div class="feature-list">
+          <div><span class="feature-icon">↗</span><span>Live speed leaderboard</span></div>
+          <div><span class="feature-icon">◎</span><span>Join from any device</span></div>
+          <div><span class="feature-icon">✳</span><span>No accounts needed</span></div>
+        </div>
+      </div>
+
+      <div class="choice-card">
+        <div class="card-heading"><span class="card-kicker">GET STARTED</span><span class="card-spark">✦</span></div>
+        <button id="show-host" class="choice-row" type="button">
+          <span class="choice-icon host-icon">♧</span>
+          <span class="choice-text"><strong>Host a quiz</strong><small>Set a question and start the clock</small></span>
+          <span class="choice-arrow">→</span>
+        </button>
+        <div class="choice-divider"><span>OR</span></div>
+        <form id="join-form" class="join-form">
+          <label for="join-code">Have a room code?</label>
+          <div class="join-controls"><input id="join-code" name="code" placeholder="e.g. K7P4Q" maxlength="6" autocomplete="off" required><button class="button button-dark" type="submit">Join room <span>→</span></button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="host-setup" class="setup-card hidden">
+      <button class="back-link" type="button" data-home>← Back</button>
+      <p class="eyebrow">HOST A QUIZ</p>
+      <h2>What are we asking?</h2>
+      <p class="muted">The clock starts when you launch the room. Keep it short and fun.</p>
+      <form id="create-form">
+        <label for="prompt">Your question</label>
+        <textarea id="prompt" maxlength="240" rows="3" placeholder="What is the English word for gunung?" required></textarea>
+        <button class="button button-primary full-button" type="submit">Create quiz room <span>→</span></button>
+      </form>
+    </section>
+
+    <section id="room" class="room-layout hidden">
+      <div class="room-main">
+        <div class="room-topline"><button class="back-link" type="button" data-home>← Home</button><span id="room-status" class="status-pill"><span class="live-dot"></span> Waiting to start</span></div>
+        <div class="question-card">
+          <div class="question-meta"><span class="eyebrow">THE QUESTION</span><span id="room-code" class="room-code"></span></div>
+          <h2 id="question-text"></h2>
+          <div id="host-actions" class="host-actions hidden"><button id="start-button" class="button button-primary" type="button">Start the clock <span>↗</span></button><button id="copy-link" class="button button-light" type="button">Copy join link</button></div>
+          <div id="join-link-hint" class="join-link-hint hidden"></div>
+        </div>
+        <div class="leaderboard-heading"><div><p class="eyebrow">FASTEST FIRST</p><h2>Leaderboard</h2></div><span id="entry-count" class="entry-count">0 entries</span></div>
+        <div id="leaderboard" class="leaderboard"><div class="empty-state"><span>⌁</span><strong>It’s quiet in here</strong><small>Submissions appear as soon as someone answers.</small></div></div>
+      </div>
+
+      <aside class="submit-card">
+        <div class="submit-card-top"><span class="card-kicker">YOUR TURN</span><span class="submit-spark">✳</span></div>
+        <h3>Ready, set, answer!</h3>
+        <p id="submit-description" class="muted">Enter your name and your best guess. Only your submission speed affects the leaderboard.</p>
+        <form id="submit-form">
+          <label for="participant">Your name or team</label>
+          <input id="participant" name="participant" maxlength="40" placeholder="e.g. Beatles" autocomplete="name" required>
+          <label for="answer">Your answer</label>
+          <input id="answer" name="answer" maxlength="160" placeholder="Type your answer…" required>
+          <button id="submit-button" class="button button-primary full-button" type="submit">Submit answer <span>→</span></button>
+        </form>
+        <div id="submit-message" class="form-message" role="status" aria-live="polite"></div>
+        <div class="speed-note"><span>◷</span> Fast fingers, no wrong answers.</div>
+      </aside>
+    </section>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+  <footer><span>Made for curious minds.</span><span>Speed wins. Answers are just for fun.</span></footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>
